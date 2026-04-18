@@ -1,0 +1,89 @@
+# Test your FastAPI endpoints
+
+GET http://127.0.0.1:8000/
+Accept: application/json
+###
+
+# 注册（默认 user 角色；若用户名命中 ADMIN_USERNAMES 会被识别为 admin）
+POST http://127.0.0.1:8000/api/user/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+###
+
+# 登录，拿到 JWT
+POST http://127.0.0.1:8000/api/user/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+###
+
+# 获取当前用户信息
+GET http://127.0.0.1:8000/api/user/info
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# admin 权限接口：用户列表
+GET http://127.0.0.1:8000/api/user/admin/users?page=1&size=10
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# 创建后台任务：新闻摘要与关键词生成
+POST http://127.0.0.1:8000/api/task/news-insight
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "newsId": 1
+}
+###
+
+# 查询任务状态（将 {{taskId}} 替换为上一步返回的 taskId）
+GET http://127.0.0.1:8000/api/task/{{taskId}}
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# WebSocket 订阅任务进度（在支持 ws 的客户端打开）
+# ws://127.0.0.1:8000/api/task/ws/{{taskId}}?token={{token}}
+
+# 新闻列表：分页 + 排序 + 高级筛选
+GET http://127.0.0.1:8000/api/news/list?page=1&size=10&sort=publishTime&order=desc&categoryId=1&keyword=AI&startTime=2026-01-01T00:00:00&endTime=2026-12-31T23:59:59&minViews=100&maxViews=20000
+Accept: application/json
+###
+
+# 收藏列表：需要替换 Bearer Token
+GET http://127.0.0.1:8000/api/favorite/list?page=1&size=10&sort=favoriteTime&order=desc&categoryId=2&keyword=芯片&startTime=2026-01-01T00:00:00&endTime=2026-12-31T23:59:59&minViews=50&maxViews=50000
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# 历史列表：需要替换 Bearer Token
+GET http://127.0.0.1:8000/api/history/list?page=1&size=10&sort=viewTime&order=desc&categoryId=2&keyword=模型&startTime=2026-01-01T00:00:00&endTime=2026-12-31T23:59:59&minViews=50&maxViews=50000
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# 参数校验（应返回422统一结构）：缺少必填参数
+GET http://127.0.0.1:8000/api/favorite/check
+Authorization: Bearer {{token}}
+Accept: application/json
+###
+
+# 参数校验（应返回400）：order非法
+GET http://127.0.0.1:8000/api/news/list?page=1&size=10&sort=views&order=down
+Accept: application/json
+###
+
+# 参数校验（应返回400）：区间非法
+GET http://127.0.0.1:8000/api/news/list?page=1&size=10&sort=views&order=desc&minViews=500&maxViews=100
+Accept: application/json
+###
